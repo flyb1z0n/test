@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Fight Club - State Shop{% endblock %}
+{% block content %}
+<div class="page-content">
+    <div class="section-header">
+        <h2>State Shop</h2>
+        <a href="{{ url_for('game') }}" class="back-link">Back to location</a>
+        <span class="currency-display">Your Teeth: {{ player.teeth }}</span>
+    </div>
+
+    <div class="shop-items">
+        <h3>Weapons</h3>
+        {% for item in items if item.type == 'weapon' %}
+        <div class="shop-item {{ item.rarity }}">
+            <div class="si-info">
+                <span class="si-name {{ item.rarity }}">{{ item.name }}</span>
+                <span class="si-desc">{{ item.desc }}</span>
+                <span class="si-stats">Dmg: {{ item.damage[0] }}-{{ item.damage[1] }} | Req: Lv.{{ item.level_req }}</span>
+            </div>
+            <div class="si-price">{{ item.price }} T</div>
+            {% if item.can_buy %}
+            <a href="{{ url_for('shop_buy', item_id=item.id) }}" class="si-buy">Buy</a>
+            {% else %}
+            <span class="si-buy disabled">{% if player.level < item.level_req %}Lv.{{ item.level_req }}{% else %}No gold{% endif %}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <h3>Head Armor</h3>
+        {% for item in items if item.type == 'armor_head' %}
+        <div class="shop-item {{ item.rarity }}">
+            <div class="si-info">
+                <span class="si-name {{ item.rarity }}">{{ item.name }}</span>
+                <span class="si-desc">{{ item.desc }}</span>
+                <span class="si-stats">Armor: +{{ item.armor }} | Req: Lv.{{ item.level_req }}</span>
+            </div>
+            <div class="si-price">{{ item.price }} T</div>
+            {% if item.can_buy %}
+            <a href="{{ url_for('shop_buy', item_id=item.id) }}" class="si-buy">Buy</a>
+            {% else %}
+            <span class="si-buy disabled">{% if player.level < item.level_req %}Lv.{{ item.level_req }}{% else %}No gold{% endif %}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <h3>Chest Armor</h3>
+        {% for item in items if item.type == 'armor_chest' %}
+        <div class="shop-item {{ item.rarity }}">
+            <div class="si-info">
+                <span class="si-name {{ item.rarity }}">{{ item.name }}</span>
+                <span class="si-desc">{{ item.desc }}</span>
+                <span class="si-stats">Armor: +{{ item.armor }} | Req: Lv.{{ item.level_req }}</span>
+            </div>
+            <div class="si-price">{{ item.price }} T</div>
+            {% if item.can_buy %}
+            <a href="{{ url_for('shop_buy', item_id=item.id) }}" class="si-buy">Buy</a>
+            {% else %}
+            <span class="si-buy disabled">{% if player.level < item.level_req %}Lv.{{ item.level_req }}{% else %}No gold{% endif %}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <h3>Leg Armor</h3>
+        {% for item in items if item.type == 'armor_legs' %}
+        <div class="shop-item {{ item.rarity }}">
+            <div class="si-info">
+                <span class="si-name {{ item.rarity }}">{{ item.name }}</span>
+                <span class="si-desc">{{ item.desc }}</span>
+                <span class="si-stats">Armor: +{{ item.armor }} | Req: Lv.{{ item.level_req }}</span>
+            </div>
+            <div class="si-price">{{ item.price }} T</div>
+            {% if item.can_buy %}
+            <a href="{{ url_for('shop_buy', item_id=item.id) }}" class="si-buy">Buy</a>
+            {% else %}
+            <span class="si-buy disabled">{% if player.level < item.level_req %}Lv.{{ item.level_req }}{% else %}No gold{% endif %}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <h3>Shields</h3>
+        {% for item in items if item.type == 'shield' %}
+        <div class="shop-item {{ item.rarity }}">
+            <div class="si-info">
+                <span class="si-name {{ item.rarity }}">{{ item.name }}</span>
+                <span class="si-desc">{{ item.desc }}</span>
+                <span class="si-stats">Armor: +{{ item.armor }} | Block +1 zone | Req: Lv.{{ item.level_req }}</span>
+            </div>
+            <div class="si-price">{{ item.price }} T</div>
+            {% if item.can_buy %}
+            <a href="{{ url_for('shop_buy', item_id=item.id) }}" class="si-buy">Buy</a>
+            {% else %}
+            <span class="si-buy disabled">{% if player.level < item.level_req %}Lv.{{ item.level_req }}{% else %}No gold{% endif %}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <h3>Consumables</h3>
+        {% for item in items if item.type == 'consumable' %}
+        <div class="shop-item {{ item.rarity }}">
+            <div class="si-info">
+                <span class="si-name {{ item.rarity }}">{{ item.name }}</span>
+                <span class="si-desc">{{ item.desc }}</span>
+                <span class="si-stats">Req: Lv.{{ item.level_req }}</span>
+            </div>
+            <div class="si-price">{{ item.price }} T</div>
+            {% if item.can_buy %}
+            <a href="{{ url_for('shop_buy', item_id=item.id) }}" class="si-buy">Buy</a>
+            {% else %}
+            <span class="si-buy disabled">{% if player.level < item.level_req %}Lv.{{ item.level_req }}{% else %}No gold{% endif %}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

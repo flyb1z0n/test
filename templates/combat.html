@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Fight Club - Combat{% endblock %}
+{% block content %}
+<div class="combat-container">
+    <div class="combat-header">
+        <h2>{{ player.name }} vs {{ combat.enemy_name }} (Lv.{{ combat.enemy_level }})</h2>
+        <span>Round {{ combat.round }}</span>
+    </div>
+
+    <div class="combat-arena">
+        <div class="fighter-panel player-side">
+            <h3>{{ player.name }}</h3>
+            <div class="bar-container">
+                <div class="bar hp-bar" style="width:{{ (player.hp / player.max_hp * 100)|round }}%"></div>
+                <span class="bar-text">{{ player.hp }}/{{ player.max_hp }}</span>
+            </div>
+            <div class="fighter-stats">
+                <div class="fs-row"><span>STR</span><span>{{ total_stats.strength }}</span></div>
+                <div class="fs-row"><span>AGI</span><span>{{ total_stats.agility }}</span></div>
+                <div class="fs-row"><span>INT</span><span>{{ total_stats.intuition }}</span></div>
+                <div class="fs-row"><span>END</span><span>{{ total_stats.endurance }}</span></div>
+            </div>
+            {% if player.equipment.weapon %}
+            <div class="equipped-weapon">Weapon: {{ items_db[player.equipment.weapon].name }}</div>
+            {% else %}
+            <div class="equipped-weapon dim">Bare Fists</div>
+            {% endif %}
+        </div>
+
+        <div class="combat-center">
+            {% if not combat.result %}
+            <form method="POST" action="{{ url_for('combat_action') }}">
+                <div class="zone-selector">
+                    <h4>Attack Zone (pick 1)</h4>
+                    <div class="body-zones">
+                        {% for zone in zones %}
+                        <label class="zone-radio">
+                            <input type="radio" name="attack" value="{{ zone }}" required>
+                            <span class="zone-btn">{{ zone_labels[zone] }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="zone-selector">
+                    <h4>Block Zones (pick {{ block_count }})</h4>
+                    <div class="body-zones">
+                        {% for zone in zones %}
+                        <label class="zone-check">
+                            <input type="checkbox" name="blocks" value="{{ zone }}">
+                            <span class="zone-btn">{{ zone_labels[zone] }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary fight-submit">Execute Round</button>
+            </form>
+
+            {% if consumables %}
+            <div class="combat-items">
+                <h4>Use Item</h4>
+                {% for c in consumables %}
+                <a href="{{ url_for('combat_use_item', uid=c.uid) }}" class="item-use-btn">{{ items_db[c.item_id].name }} (+{{ items_db[c.item_id].heal }}HP)</a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="combat-result {{ combat.result }}">
+                {% if combat.result == 'victory' %}
+                <h2>Victory!</h2>
+                {% else %}
+                <h2>Defeat...</h2>
+                {% endif %}
+                <a href="{{ url_for('combat_end') }}" class="btn-primary">Continue</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="fighter-panel enemy-side">
+            <h3>{{ combat.enemy_name }}</h3>
+            <div class="bar-container">
+                <div class="bar enemy-hp-bar" style="width:{{ (combat.enemy_hp / combat.enemy_max_hp * 100)|round }}%"></div>
+                <span class="bar-text">{{ combat.enemy_hp }}/{{ combat.enemy_max_hp }}</span>
+            </div>
+            <div class="fighter-stats">
+                <div class="fs-row"><span>STR</span><span>{{ combat.enemy_stats.strength }}</span></div>
+                <div class="fs-row"><span>AGI</span><span>{{ combat.enemy_stats.agility }}</span></div>
+                <div class="fs-row"><span>INT</span><span>{{ combat.enemy_stats.intuition }}</span></div>
+                <div class="fs-row"><span>END</span><span>{{ combat.enemy_stats.endurance }}</span></div>
+            </div>
+            <div class="equipped-weapon dim">Lv.{{ combat.enemy_level }}</div>
+        </div>
+    </div>
+
+    <div class="combat-log">
+        <h4>Combat Log</h4>
+        {% for entry in combat.log|reverse %}
+        <div class="log-entry {% if 'CRITICAL' in entry %}crit{% elif 'dodges' in entry or 'dodge' in entry %}dodge{% elif '---' in entry %}round-header{% elif 'damage to you' in entry %}enemy-hit{% elif 'damage' in entry %}player-hit{% elif 'blocked' in entry %}blocked{% elif 'healed' in entry %}player-hit{% endif %}">{{ entry }}</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

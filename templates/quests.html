@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Fight Club - Quests{% endblock %}
+{% block content %}
+<div class="page-content">
+    <div class="section-header">
+        <h2>Quests</h2>
+        <a href="{{ url_for('game') }}" class="back-link">Back to location</a>
+    </div>
+
+    <div class="quest-list">
+        {% set active_quests = quest_list|selectattr('turned_in', 'false')|list %}
+        {% set done_quests = quest_list|selectattr('turned_in', 'true')|list %}
+
+        {% if active_quests %}
+        <h3>Active Quests</h3>
+        {% for q in active_quests %}
+        <div class="quest-entry {% if q.done %}completed{% endif %}">
+            <h4>{{ q.name }}</h4>
+            <p class="quest-desc">{{ q.desc }}</p>
+            <p class="quest-progress">Progress: {{ q.progress }}/{{ q.count }}</p>
+            <p class="quest-reward">
+                Reward:
+                {% if q.rewards.xp %}+{{ q.rewards.xp }} XP{% endif %}
+                {% if q.rewards.gold %}, +{{ q.rewards.gold }} teeth{% endif %}
+                {% if q.rewards.item %}, {{ items_db[q.rewards.item].name }}{% endif %}
+            </p>
+            {% if q.done and not q.turned_in %}
+            <a href="{{ url_for('turn_in_quest', quest_id=q.id) }}" class="quest-turn-in">Turn In Quest</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if done_quests %}
+        <h3>Completed</h3>
+        {% for q in done_quests %}
+        <div class="quest-entry turned-in">
+            <h4>{{ q.name }}</h4>
+            <p class="quest-desc">{{ q.desc }}</p>
+            <p class="quest-progress">Completed</p>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if not quest_list %}
+        <p class="empty-state">No quests available yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

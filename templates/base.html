@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Fight Club{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if player %}
+<div class="top-bar">
+    <div class="player-info">
+        <span class="player-name">{{ player.name }}</span>
+        <span class="player-level">Lv.{{ player.level }}</span>
+        {% if player.class_name %}
+        <span class="player-class">{{ player.class_name }}</span>
+        {% endif %}
+    </div>
+    <div class="player-bars">
+        <div class="bar-container" title="HP: {{ player.hp }}/{{ player.max_hp }}">
+            <div class="bar hp-bar" style="width:{{ (player.hp / player.max_hp * 100)|round }}%"></div>
+            <span class="bar-text">HP {{ player.hp }}/{{ player.max_hp }}</span>
+        </div>
+        <div class="bar-container" title="XP: {{ player.xp }}/{{ player.xp_to_next }}">
+            <div class="bar xp-bar" style="width:{{ (player.xp / player.xp_to_next * 100)|round if player.xp_to_next > 0 else 0 }}%"></div>
+            <span class="bar-text">XP {{ player.xp }}/{{ player.xp_to_next }}</span>
+        </div>
+    </div>
+    <div class="player-currency">
+        <span class="teeth" title="Teeth">T: {{ player.teeth }}</span>
+    </div>
+    <nav class="top-nav">
+        <a href="{{ url_for('game') }}">Location</a>
+        <a href="{{ url_for('character') }}">Character</a>
+        <a href="{{ url_for('inventory') }}">Inventory</a>
+        <a href="{{ url_for('quests') }}">Quests</a>
+    </nav>
+</div>
+{% endif %}
+
+<div class="main-wrapper">
+    {% if flash_msgs is defined and flash_msgs %}
+    <div class="flash-messages">
+        {% for msg in flash_msgs %}
+        <div class="flash-msg">{{ msg }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>

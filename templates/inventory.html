@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Fight Club - Inventory{% endblock %}
+{% block content %}
+<div class="page-content">
+    <div class="section-header">
+        <h2>Inventory</h2>
+        <a href="{{ url_for('game') }}" class="back-link">Back to location</a>
+    </div>
+
+    <div class="equipped-section">
+        <h3>Equipped</h3>
+        <div class="equip-slots-row">
+            {% for slot, slot_label in [('weapon', 'Weapon'), ('armor_head', 'Head'), ('armor_chest', 'Chest'), ('armor_legs', 'Legs'), ('shield', 'Shield')] %}
+            <div class="equip-slot-compact">
+                <span class="slot-label">{{ slot_label }}</span>
+                {% if player.equipment[slot] %}
+                    {% set item = items_db[player.equipment[slot]] %}
+                    <span class="slot-item {{ item.rarity }}">{{ item.name }}</span>
+                    <a href="{{ url_for('unequip_item', slot=slot) }}" class="unequip-btn">Unequip</a>
+                {% else %}
+                    <span class="slot-item empty">empty</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <h3>Backpack ({{ inv_items|length }} items)</h3>
+    {% if inv_items %}
+    <div class="inventory-grid">
+        {% for item in inv_items %}
+        <div class="inv-item {{ item.rarity }}">
+            <div class="item-info">
+                <span class="item-name {{ item.rarity }}">{{ item.name }}</span>
+                <span class="item-desc">{{ item.desc }}</span>
+                {% if item.get('damage') %}
+                <span class="item-stats">Dmg: {{ item.damage[0] }}-{{ item.damage[1] }}</span>
+                {% endif %}
+                {% if item.get('armor') %}
+                <span class="item-stats">Armor: +{{ item.armor }}</span>
+                {% endif %}
+                {% if item.get('heal') %}
+                <span class="item-stats">Heals: {{ item.heal }} HP</span>
+                {% endif %}
+            </div>
+            <div class="item-actions">
+                {% if item.type in ('weapon', 'armor_head', 'armor_chest', 'armor_legs', 'shield') %}
+                <a href="{{ url_for('equip_item', uid=item.uid) }}" class="btn-small">Equip</a>
+                {% elif item.type == 'consumable' %}
+                <a href="{{ url_for('use_item', uid=item.uid) }}" class="btn-small">Use</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">Your backpack is empty.</p>
+    {% endif %}
+</div>
+{% endblock %}

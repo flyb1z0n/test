@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Fight Club - Choose Your Class{% endblock %}
+{% block content %}
+<div class="page-content class-select-container">
+    <div class="section-header">
+        <h2>Choose Your Path</h2>
+        <a href="{{ url_for('game') }}" class="back-link">Back to location</a>
+    </div>
+    <p class="cs-subtitle">The healer reveals your hidden potential. Choose wisely -- this defines your fighting style.</p>
+
+    <div class="class-grid">
+        {% for cid, cls in classes.items() %}
+        <div class="class-card">
+            <div class="cc-icon">{{ cls.icon }}</div>
+            <div class="cc-name">{{ cls.name }}</div>
+            <div class="cc-weapon">{{ cls.weapon }}</div>
+            <div class="cc-desc">{{ cls.desc }}</div>
+            <div class="cc-bonuses">
+                {% for stat, val in cls.bonuses.items() %}
+                +{{ val }} {{ stat|capitalize }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </div>
+            <a href="{{ url_for('select_class', class_id=cid) }}" class="btn-primary" onclick="return confirm('Become a {{ cls.name }}?')">Choose {{ cls.name }}</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

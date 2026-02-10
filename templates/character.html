@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Fight Club - Character{% endblock %}
+{% block content %}
+<div class="page-content">
+    <div class="section-header">
+        <h2>{{ player.name }}</h2>
+        <a href="{{ url_for('game') }}" class="back-link">Back to location</a>
+    </div>
+
+    <div class="char-sheet">
+        <div class="char-stats-panel">
+            <h3>Stats</h3>
+            <div class="char-stat-row">
+                <span class="label">Level</span>
+                <span class="value">{{ player.level }}</span>
+            </div>
+            <div class="char-stat-row">
+                <span class="label">Class</span>
+                <span class="value">{{ player.class_name or 'None (Lv.8 to choose)' }}</span>
+            </div>
+            <div class="char-stat-row">
+                <span class="label">XP</span>
+                <span class="value">{{ player.xp }}/{{ player.xp_to_next }}</span>
+            </div>
+            <div class="char-stat-row">
+                <span class="label">HP</span>
+                <span class="value">{{ player.hp }}/{{ player.max_hp }}</span>
+            </div>
+            <div class="char-stat-row">
+                <span class="label">Teeth</span>
+                <span class="value">{{ player.teeth }}</span>
+            </div>
+            <div class="char-stat-row">
+                <span class="label">Wins</span>
+                <span class="value">{{ player.combat_wins }}</span>
+            </div>
+            <div class="char-stat-row">
+                <span class="label">Total Kills</span>
+                <span class="value">{{ player.total_kills }}</span>
+            </div>
+
+            <h3>Attributes {% if player.free_points > 0 %}<span class="hint">({{ player.free_points }} points to spend)</span>{% endif %}</h3>
+            {% for stat_key in ['strength', 'agility', 'intuition', 'endurance'] %}
+            <div class="char-stat-row">
+                <span class="label">{{ stat_key|capitalize }}</span>
+                <span class="value">
+                    {{ total_stats[stat_key] }}
+                    {% if player.bonus_stats[stat_key] > 0 %}
+                    <span class="bonus">(+{{ player.bonus_stats[stat_key] }})</span>
+                    {% endif %}
+                </span>
+                {% if player.free_points > 0 %}
+                <a href="{{ url_for('add_stat', stat=stat_key) }}" class="stat-up-btn">+1</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <h3>Combat Stats</h3>
+            <div class="char-stat-row">
+                <span class="label">Weapon Damage</span>
+                <span class="value">{{ weapon_dmg[0] }}-{{ weapon_dmg[1] }}</span>
+            </div>
+            <div class="char-stat-row">
+                <span class="label">Total Armor</span>
+                <span class="value">{{ armor }}</span>
+            </div>
+            <div class="char-stat-row">
+                <span class="label">Crit Chance</span>
+                <span class="value">{{ ((0.05 + total_stats.intuition * 0.02) * 100)|round(1) }}%</span>
+            </div>
+        </div>
+
+        <div class="char-equip-panel">
+            <h3>Equipment</h3>
+            {% for slot, slot_label in [('weapon', 'Weapon'), ('armor_head', 'Head'), ('armor_chest', 'Chest'), ('armor_legs', 'Legs'), ('shield', 'Shield')] %}
+            <div class="equip-slot">
+                <span class="slot-label">{{ slot_label }}</span>
+                {% if player.equipment[slot] %}
+                    {% set item = items_db[player.equipment[slot]] %}
+                    <span class="slot-item {{ item.rarity }}">{{ item.name }}</span>
+                    <a href="{{ url_for('unequip_item', slot=slot) }}" class="unequip-btn">X</a>
+                {% else %}
+                    <span class="slot-item empty">-- empty --</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section" style="margin-top: 20px; text-align: center;">
+        <a href="{{ url_for('reset') }}" class="btn-danger" onclick="return confirm('Delete this character and start over?')">Delete Character</a>
+    </div>
+</div>
+{% endblock %}

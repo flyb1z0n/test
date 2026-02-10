@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Fight Club - Choose Opponent{% endblock %}
+{% block content %}
+<div class="page-content">
+    <div class="section-header">
+        <h2>{{ loc.name }} -- Choose Your Opponent</h2>
+        <a href="{{ url_for('game') }}" class="back-link">Back to {{ loc.name }}</a>
+    </div>
+
+    <div class="enemy-list">
+        {% for e in enemies %}
+        <div class="enemy-card {% if e.level > player.level + 3 %}dangerous{% endif %}">
+            <div class="enemy-info">
+                <span class="enemy-name">{{ e.name }}</span>
+                <span class="enemy-level">Lv.{{ e.level }}</span>
+            </div>
+            <div class="enemy-actions">
+                {% if e.level > player.level + 5 %}
+                <span class="danger-text">Too dangerous!</span>
+                {% else %}
+                <a href="{{ url_for('fight_start', enemy_id=e.id) }}" class="btn-fight">Challenge</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="hint-box">
+        <p>Your Level: {{ player.level }} | HP: {{ player.hp }}/{{ player.max_hp }}</p>
+        <p>STR: {{ total_stats.strength }} | AGI: {{ total_stats.agility }} | INT: {{ total_stats.intuition }} | END: {{ total_stats.endurance }}</p>
+    </div>
+</div>
+{% endblock %}

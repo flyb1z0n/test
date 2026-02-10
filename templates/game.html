@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Fight Club - {{ loc.name }}{% endblock %}
+{% block content %}
+<div class="game-layout">
+    <div class="sidebar-left">
+        <h3 class="loc-title">{{ loc.name }}</h3>
+        <div class="nav-links">
+            {% for cid, cname in connections %}
+            <a href="{{ url_for('move', location_id=cid) }}" class="nav-btn location-btn">{{ cname }}</a>
+            {% endfor %}
+        </div>
+
+        <hr>
+
+        {% if loc.get('can_fight') %}
+        <a href="{{ url_for('fight_select') }}" class="nav-btn fight-btn">Fight!</a>
+        {% endif %}
+
+        {% if loc.get('shop') %}
+        <a href="{{ url_for('shop') }}" class="nav-btn shop-btn">Enter Shop</a>
+        {% endif %}
+
+        {% if loc.get('healer') %}
+        <a href="{{ url_for('heal') }}" class="nav-btn heal-btn">Heal ({{ ((player.max_hp - player.hp) * 0.3)|round|int }} T)</a>
+        {% if player.level >= 8 and not player.class_id %}
+        <a href="{{ url_for('class_select') }}" class="nav-btn special-btn">Choose Class!</a>
+        {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="main-content">
+        <div class="location-desc">
+            <h2>{{ loc.name }}</h2>
+            <p>{{ loc.desc }}</p>
+        </div>
+
+        {% if loc.get('can_fight') %}
+        <div class="section">
+            <h3>Available Opponents</h3>
+            <p class="hint">Enter the arena to pick your challenger.</p>
+        </div>
+        {% endif %}
+
+        {% if loc.get('healer') %}
+        <div class="section">
+            <p>The healer looks at you with knowing eyes.</p>
+            {% if player.hp < player.max_hp %}
+            <p>HP: <strong>{{ player.hp }}/{{ player.max_hp }}</strong> -- <a href="{{ url_for('heal') }}">Heal for {{ ((player.max_hp - player.hp) * 0.3)|round|int }} teeth</a></p>
+            {% else %}
+            <p>"You look healthy enough. Come back when you're hurt."</p>
+            {% endif %}
+            {% if player.level >= 8 and not player.class_id %}
+            <div class="highlight-box">
+                <p>"You've proven yourself, fighter. It's time to choose your path."</p>
+                <a href="{{ url_for('class_select') }}" class="btn-primary">Choose Your Class</a>
+            </div>
+            {% elif player.level < 8 and not player.class_id %}
+            <p class="hint">"Reach level 8 and I can awaken your true combat potential..."</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="chat-area">
+            <h3>Chat</h3>
+            <div class="chat-log">
+                {% for sender, text in chat %}
+                <div class="chat-msg">
+                    <span class="sender">{{ sender }}:</span> {{ text }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-right">
+        <h3>Fighters Here</h3>
+        {% for npc_name, npc_level in loc.npcs %}
+        <div class="player-entry npc">
+            <span class="pe-name">{{ npc_name }}</span>
+            <span class="pe-level">{% if npc_level %}Lv.{{ npc_level }}{% else %}??{% endif %}</span>
+        </div>
+        {% endfor %}
+
+        {% for pname, plevel in sim_players %}
+        <div class="player-entry">
+            <span class="pe-name">{{ pname }}</span>
+            <span class="pe-level">Lv.{{ plevel }}</span>
+        </div>
+        {% endfor %}
+
+        {% if not loc.npcs and not sim_players %}
+        <p class="hint">No one here.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

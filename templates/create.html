@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Fight Club - Create Character{% endblock %}
+{% block content %}
+<div class="creation-container">
+    <h1>Fight Club</h1>
+    <p class="subtitle">Enter the arena. Prove your worth.</p>
+
+    {% if error %}
+    <div class="flash-msg danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('create_character') }}" class="creation-form">
+        <div class="form-group">
+            <label for="name">Fighter Name</label>
+            <input type="text" id="name" name="name" maxlength="20" required placeholder="Enter your name...">
+        </div>
+
+        <div class="stat-allocation">
+            <h3>Allocate Stats <span class="hint">(15 total points, min 1 each)</span></h3>
+
+            <div class="stat-row">
+                <label>Strength <span class="stat-hint">(melee damage)</span></label>
+                <select name="strength">
+                    {% for i in range(1, 13) %}
+                    <option value="{{ i }}" {% if i == 3 %}selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="stat-row">
+                <label>Agility <span class="stat-hint">(dodge, block)</span></label>
+                <select name="agility">
+                    {% for i in range(1, 13) %}
+                    <option value="{{ i }}" {% if i == 3 %}selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="stat-row">
+                <label>Intuition <span class="stat-hint">(critical hits)</span></label>
+                <select name="intuition">
+                    {% for i in range(1, 13) %}
+                    <option value="{{ i }}" {% if i == 4 %}selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="stat-row">
+                <label>Endurance <span class="stat-hint">(max HP)</span></label>
+                <select name="endurance">
+                    {% for i in range(1, 13) %}
+                    <option value="{{ i }}" {% if i == 5 %}selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Enter the Fight Club</button>
+    </form>
+</div>
+{% endblock %}
