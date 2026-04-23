@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS2 Position Roller</title>
+  <style>
+    :root {
+      --bg-primary: #0d0d0f;
+      --bg-secondary: #141418;
+      --bg-card: #1e1e26;
+      --bg-card-hover: #26262f;
+      --accent-gold: #e8c044;
+      --accent-gold-dim: #a88830;
+      --accent-ct: #4a90d9;
+      --accent-ct-dark: #2a5f9e;
+      --accent-t: #e07c1a;
+      --accent-t-dark: #9e5010;
+      --accent-win: #3dbe6c;
+      --accent-loss: #d94040;
+      --text-primary: #e8e8e8;
+      --text-muted: #666;
+      --text-dim: #444;
+      --border-subtle: #2a2a35;
+      --glow-gold: 0 0 0 2px var(--accent-gold), 0 0 16px rgba(232,192,68,0.4), 0 0 32px rgba(232,192,68,0.15);
+      --font-mono: 'Courier New', Courier, monospace;
+      --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    #app {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    #app-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    #app-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    #app-header h1 .accent {
+      color: var(--accent-gold);
+    }
+
+    #app-header p {
+      margin-top: 0.4rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Pool sections ── */
+    .pool-section {
+      margin-bottom: 1.8rem;
+    }
+
+    .pool-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-gold-dim);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .pool-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .map-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ── Map card ── */
+    .map-card {
+      width: 155px;
+      background: var(--bg-card);
+      border: 2px solid transparent;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .map-card:hover {
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+    }
+
+    .map-card.selected {
+      border-color: var(--accent-gold);
+      box-shadow: var(--glow-gold);
+    }
+
+    .map-thumb {
+      width: 100%;
+      height: 87px;
+      object-fit: cover;
+      display: block;
+      background: #1a1a24;
+    }
+
+    .map-thumb-placeholder {
+      width: 100%;
+      height: 87px;
+      background: #1a1a24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: var(--text-dim);
+    }
+
+    .map-name {
+      display: block;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      padding: 0.45rem 0.5rem;
+    }
+
+    /* ── Roll section ── */
+    #roll-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      margin: 2rem 0;
+      padding: 1.5rem;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      min-height: 160px;
+    }
+
+    #roll-btn {
+      font-family: var(--font-ui);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #0d0d0f;
+      background: var(--accent-gold);
+      border: none;
+      border-radius: 4px;
+      padding: 0.75rem 2.8rem;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    #roll-btn:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    #roll-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    #roll-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* ── Roller display ── */
+    #roller-display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    #roller-display[hidden] { display: none; }
+
+    #roller-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    #roller-slot {
+      font-family: var(--font-mono);
+      font-size: 3.2rem;
+      font-weight: bold;
+      color: var(--accent-gold);
+      letter-spacing: 0.05em;
+      min-width: 10ch;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    /* ── Result card ── */
+    #result-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      animation: fadeUp 0.35s ease-out;
+    }
+
+    #result-card[hidden] { display: none; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    #side-badge {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      padding: 0.3rem 1rem;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    #side-badge.ct {
+      background: var(--accent-ct);
+      color: #fff;
+    }
+
+    #side-badge.t {
+      background: var(--accent-t);
+      color: #fff;
+    }
+
+    #position-name {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--text-primary);
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+
+    .outcome-buttons {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .outcome-btn {
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 4px;
+      padding: 0.55rem 1.6rem;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .outcome-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+    .outcome-btn:active { transform: translateY(0); }
+
+    .outcome-btn.win  { background: var(--accent-win);  color: #fff; }
+    .outcome-btn.loss { background: var(--accent-loss); color: #fff; }
+
+    /* ── Stats panel ── */
+    #stats-panel {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    #stats-panel h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-gold-dim);
+      margin-bottom: 1rem;
+    }
+
+    #stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    #stats-table th {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-gold-dim);
+      text-align: center;
+      padding: 0.4rem 0.5rem 0.6rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    #stats-table th:first-child { text-align: left; }
+
+    #stats-table td {
+      padding: 0.4rem 0.5rem;
+      text-align: center;
+      border-bottom: 1px solid #1a1a22;
+      color: var(--text-muted);
+    }
+
+    #stats-table td:first-child {
+      text-align: left;
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    #stats-table tr.active-map td { background: rgba(232,192,68,0.04); }
+    #stats-table tr.totals-row td {
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+      border-bottom: none;
+    }
+
+    .stat-good { color: var(--accent-win) !important; }
+    .stat-bad  { color: var(--accent-loss) !important; }
+    .stat-zero { color: var(--text-dim) !important; }
+
+    #reset-btn {
+      margin-top: 1rem;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    #reset-btn:hover {
+      color: var(--accent-loss);
+      border-color: var(--accent-loss);
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <header id="app-header">
+    <h1>CS2 <span class="accent">Position</span> Roller</h1>
+    <p>Select a map &mdash; roll your side &amp; callout &mdash; grind the game</p>
+  </header>
+
+  <section id="map-selection">
+    <div class="pool-section">
+      <div class="pool-label">Alpha Pool</div>
+      <div class="map-grid" id="pool-alpha"></div>
+    </div>
+    <div class="pool-section">
+      <div class="pool-label">Delta Pool</div>
+      <div class="map-grid" id="pool-delta"></div>
+    </div>
+  </section>
+
+  <section id="roll-section">
+    <button id="roll-btn" disabled>Roll Position</button>
+    <div id="roller-display" hidden>
+      <div id="roller-label"></div>
+      <div id="roller-slot"></div>
+    </div>
+    <div id="result-card" hidden>
+      <div id="side-badge"></div>
+      <div id="position-name"></div>
+      <div class="outcome-buttons">
+        <button class="outcome-btn win"  id="win-btn">Win ✓</button>
+        <button class="outcome-btn loss" id="loss-btn">Loss ✗</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="stats-panel">
+    <h2>Statistics</h2>
+    <table id="stats-table">
+      <thead>
+        <tr>
+          <th>Map</th>
+          <th>CT W</th><th>CT L</th>
+          <th>T W</th><th>T L</th>
+          <th>Total W</th><th>Total L</th>
+        </tr>
+      </thead>
+      <tbody id="stats-body"></tbody>
+    </table>
+    <button id="reset-btn">Reset Stats</button>
+  </section>
+
+</div>
+<script>
+  const MAP_DATA = {
+    pools: {
+      Alpha: ['dust2', 'mirage', 'inferno', 'vertigo'],
+      Delta: ['nuke', 'overpass', 'train', 'anubis', 'ancient']
+    },
+    maps: {
+      dust2:    { label: 'Dust2',
+        CT: ['Long A CT','Short','B Site','Mid','B Doors','Catwalk CT'],
+        T:  ['Long A','Catwalk','B Tunnels','Upper Tunnels','Mid Doors','Lower Tunnels'] },
+      mirage:   { label: 'Mirage',
+        CT: ['A Site','B Site','Window','Jungle','Ticket Booth','CT Spawn','Market Window'],
+        T:  ['A Ramp','Palace','B Apartments','Van','Short Mid','Jungle T','Connector'] },
+      inferno:  { label: 'Inferno',
+        CT: ['A Site','B Site','Banana','Arch','Library','Balcony','Second Mid CT'],
+        T:  ['Apartments','Banana','Mid','Second Mid T','T Ramp','Long A'] },
+      vertigo:  { label: 'Vertigo',
+        CT: ['A Site','B Site','Mid','A Ramp CT','B Ramp CT','Heaven'],
+        T:  ['A Ramp','B Ramp','Mid T','T Ramp','Short A','Scaffold'] },
+      nuke:     { label: 'Nuke',
+        CT: ['A Site Upper','B Site Lower','Outside','Heaven','CT Spawn','Ramp Room','Secret'],
+        T:  ['T Spawn','Outside','Lobby','Ramp','Squeaky Door','Yard','Silo'] },
+      overpass: { label: 'Overpass',
+        CT: ['A Site','B Site','Heaven','Pit','Long A','Bank','Short A','CT Spawn'],
+        T:  ['T Spawn','Monster','Long A T','Short Mid','Van','Playground','Water'] },
+      train:    { label: 'Train',
+        CT: ['A Site','B Site','Ivy','Z Connector','Main CT','Alley'],
+        T:  ['T Spawn','A Main','B Main','Ivy T','Alley T','Upper B'] },
+      anubis:   { label: 'Anubis',
+        CT: ['A Site','B Site','Bridge','Palace','Canal CT','CT Spawn','Mid'],
+        T:  ['T Spawn','Canal T','B Main','Mid T','A Main','Connector'] },
+      ancient:  { label: 'Ancient',
+        CT: ['A Site','B Site','Cave','Mid CT','Temple','CT Spawn','Donut'],
+        T:  ['T Spawn','A Main','B Main','Mid T','Cave T','Ramp'] }
+    },
+    cdnBase: 'https://cdn.cloudflare.steamstatic.com/apps/csgo/maps/de_'
+  };
+
+  const state = {
+    selectedMap: null,
+    phase: 'idle',
+    rolledSide: null,
+    rolledPosition: null,
+    cancelSpin: null
+  };
+
+  const dom = {
+    poolAlpha:    document.getElementById('pool-alpha'),
+    poolDelta:    document.getElementById('pool-delta'),
+    rollBtn:      document.getElementById('roll-btn'),
+    rollerDisplay: document.getElementById('roller-display'),
+    rollerLabel:  document.getElementById('roller-label'),
+    rollerSlot:   document.getElementById('roller-slot'),
+    resultCard:   document.getElementById('result-card'),
+    sideBadge:    document.getElementById('side-badge'),
+    positionName: document.getElementById('position-name'),
+    winBtn:       document.getElementById('win-btn'),
+    lossBtn:      document.getElementById('loss-btn'),
+    statsBody:    document.getElementById('stats-body'),
+    resetBtn:     document.getElementById('reset-btn')
+  };
+
+  // ── Stats ──────────────────────────────────────────────
+
+  function getDefaultStats() {
+    const s = {};
+    Object.keys(MAP_DATA.maps).forEach(k => {
+      s[k] = { CT: { wins: 0, losses: 0 }, T: { wins: 0, losses: 0 } };
+    });
+    return s;
+  }
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem('cs2_roller_stats');
+      if (!raw) return getDefaultStats();
+      const parsed = JSON.parse(raw);
+      const def = getDefaultStats();
+      Object.keys(def).forEach(k => {
+        if (!parsed[k]) parsed[k] = def[k];
+        ['CT','T'].forEach(side => {
+          if (!parsed[k][side]) parsed[k][side] = { wins: 0, losses: 0 };
+        });
+      });
+      return parsed;
+    } catch { return getDefaultStats(); }
+  }
+
+  function saveStats(stats) {
+    try { localStorage.setItem('cs2_roller_stats', JSON.stringify(stats)); } catch {}
+  }
+
+  function recordResult(mapKey, side, outcome) {
+    const stats = loadStats();
+    stats[mapKey][side][outcome === 'win' ? 'wins' : 'losses']++;
+    saveStats(stats);
+    renderStatsTable();
+  }
+
+  function resetStats() {
+    if (!confirm('Reset all statistics? This cannot be undone.')) return;
+    saveStats(getDefaultStats());
+    renderStatsTable();
+  }
+
+  // ── Render ─────────────────────────────────────────────
+
+  function renderMapGrid() {
+    function buildCard(mapKey) {
+      const card = document.createElement('div');
+      card.className = 'map-card';
+      card.dataset.map = mapKey;
+
+      const img = document.createElement('img');
+      img.className = 'map-thumb';
+      img.alt = MAP_DATA.maps[mapKey].label;
+      img.loading = 'lazy';
+      img.src = MAP_DATA.cdnBase + mapKey + '.jpg';
+      img.onerror = function() {
+        const ph = document.createElement('div');
+        ph.className = 'map-thumb-placeholder';
+        ph.textContent = MAP_DATA.maps[mapKey].label[0];
+        card.replaceChild(ph, img);
+      };
+
+      const name = document.createElement('span');
+      name.className = 'map-name';
+      name.textContent = MAP_DATA.maps[mapKey].label;
+
+      card.appendChild(img);
+      card.appendChild(name);
+      return card;
+    }
+
+    MAP_DATA.pools.Alpha.forEach(k => dom.poolAlpha.appendChild(buildCard(k)));
+    MAP_DATA.pools.Delta.forEach(k => dom.poolDelta.appendChild(buildCard(k)));
+  }
+
+  function selectMap(mapKey) {
+    if (state.cancelSpin) { state.cancelSpin(); state.cancelSpin = null; }
+
+    document.querySelectorAll('.map-card').forEach(c => c.classList.remove('selected'));
+    document.querySelector(`.map-card[data-map="${mapKey}"]`).classList.add('selected');
+
+    state.selectedMap = mapKey;
+    state.phase = 'idle';
+    state.rolledSide = null;
+    state.rolledPosition = null;
+
+    dom.rollerDisplay.hidden = true;
+    dom.resultCard.hidden = true;
+    dom.rollBtn.disabled = false;
+    renderStatsTable();
+  }
+
+  function renderStatsTable() {
+    const stats = loadStats();
+    const allKeys = [...MAP_DATA.pools.Alpha, ...MAP_DATA.pools.Delta];
+    let totalW = 0, totalL = 0;
+
+    dom.statsBody.innerHTML = '';
+
+    allKeys.forEach(k => {
+      const d = stats[k];
+      const ctW = d.CT.wins, ctL = d.CT.losses;
+      const tW = d.T.wins, tL = d.T.losses;
+      const totW = ctW + tW, totL = ctL + tL;
+      totalW += totW; totalL += totL;
+
+      const tr = document.createElement('tr');
+      if (k === state.selectedMap) tr.classList.add('active-map');
+
+      const cells = [
+        { val: MAP_DATA.maps[k].label, cls: '' },
+        { val: ctW,  cls: ctW  > 0 ? 'stat-good' : 'stat-zero' },
+        { val: ctL,  cls: ctL  > 0 ? 'stat-bad'  : 'stat-zero' },
+        { val: tW,   cls: tW   > 0 ? 'stat-good' : 'stat-zero' },
+        { val: tL,   cls: tL   > 0 ? 'stat-bad'  : 'stat-zero' },
+        { val: totW, cls: totW > 0 ? 'stat-good' : 'stat-zero' },
+        { val: totL, cls: totL > 0 ? 'stat-bad'  : 'stat-zero' }
+      ];
+
+      cells.forEach(c => {
+        const td = document.createElement('td');
+        td.textContent = c.val;
+        if (c.cls) td.className = c.cls;
+        tr.appendChild(td);
+      });
+
+      dom.statsBody.appendChild(tr);
+    });
+
+    const foot = document.createElement('tr');
+    foot.classList.add('totals-row');
+    [['Total', ''], [totalW, totalW > 0 ? 'stat-good' : ''], [totalL, totalL > 0 ? 'stat-bad' : '']].forEach(([v, cls], i) => {
+      if (i === 0) {
+        const td = document.createElement('td');
+        td.textContent = v; td.colSpan = 5;
+        foot.appendChild(td);
+      } else {
+        const td = document.createElement('td');
+        td.textContent = v; if (cls) td.className = cls;
+        foot.appendChild(td);
+      }
+    });
+    dom.statsBody.appendChild(foot);
+  }
+
+  // ── Animation ──────────────────────────────────────────
+
+  function spinSlot(values, durationMs, winner, onComplete) {
+    const BASE_MS = 50;
+    const SLOW_MAX_MS = 450;
+    const totalTicks = Math.max(10, Math.round(durationMs / 130));
+    const fastEnd = Math.floor(totalTicks * 0.6);
+
+    let tick = 0;
+    let timeoutId = null;
+
+    function nextTick() {
+      if (tick >= totalTicks) {
+        dom.rollerSlot.textContent = winner;
+        onComplete();
+        return;
+      }
+
+      const isLast = tick === totalTicks - 1;
+      const val = isLast ? winner : values[Math.floor(Math.random() * values.length)];
+      dom.rollerSlot.textContent = val;
+      tick++;
+
+      let delay;
+      if (tick < fastEnd) {
+        delay = BASE_MS;
+      } else {
+        const p = (tick - fastEnd) / (totalTicks - fastEnd);
+        delay = BASE_MS + Math.round(p * p * SLOW_MAX_MS);
+      }
+      timeoutId = setTimeout(nextTick, delay);
+    }
+
+    nextTick();
+    return () => { if (timeoutId) clearTimeout(timeoutId); };
+  }
+
+  // ── Roll orchestration ─────────────────────────────────
+
+  function doRoll() {
+    const mapKey = state.selectedMap;
+    const sides = ['CT', 'T'];
+    const rolledSide = sides[Math.floor(Math.random() * 2)];
+    const callouts = MAP_DATA.maps[mapKey][rolledSide];
+    const rolledPosition = callouts[Math.floor(Math.random() * callouts.length)];
+
+    state.phase = 'spinning-side';
+    state.rolledSide = rolledSide;
+    state.rolledPosition = rolledPosition;
+
+    dom.rollBtn.disabled = true;
+    dom.resultCard.hidden = true;
+    dom.rollerDisplay.hidden = false;
+    dom.rollerLabel.textContent = 'Rolling side…';
+    dom.rollerSlot.textContent = '';
+
+    state.cancelSpin = spinSlot(['CT', 'T'], 1500, rolledSide, () => {
+      state.phase = 'spinning-position';
+      dom.rollerLabel.textContent = 'Rolling position…';
+
+      setTimeout(() => {
+        state.cancelSpin = spinSlot(callouts, 2000, rolledPosition, () => {
+          state.phase = 'result';
+          state.cancelSpin = null;
+
+          dom.rollerDisplay.hidden = true;
+          dom.resultCard.hidden = false;
+
+          dom.sideBadge.textContent = rolledSide;
+          dom.sideBadge.className = 'badge ' + rolledSide.toLowerCase();
+          dom.positionName.textContent = rolledPosition;
+        });
+      }, 600);
+    });
+  }
+
+  function resetToIdle() {
+    state.phase = 'idle';
+    state.rolledSide = null;
+    state.rolledPosition = null;
+    dom.resultCard.hidden = true;
+    dom.rollerDisplay.hidden = true;
+    dom.rollBtn.disabled = false;
+    renderStatsTable();
+  }
+
+  // ── Event listeners ────────────────────────────────────
+
+  [dom.poolAlpha, dom.poolDelta].forEach(container => {
+    container.addEventListener('click', e => {
+      const card = e.target.closest('.map-card');
+      if (!card) return;
+      selectMap(card.dataset.map);
+    });
+  });
+
+  dom.rollBtn.addEventListener('click', () => {
+    if (state.phase !== 'idle' || !state.selectedMap) return;
+    doRoll();
+  });
+
+  dom.winBtn.addEventListener('click', () => {
+    if (state.phase !== 'result') return;
+    recordResult(state.selectedMap, state.rolledSide, 'win');
+    resetToIdle();
+  });
+
+  dom.lossBtn.addEventListener('click', () => {
+    if (state.phase !== 'result') return;
+    recordResult(state.selectedMap, state.rolledSide, 'loss');
+    resetToIdle();
+  });
+
+  dom.resetBtn.addEventListener('click', resetStats);
+
+  // ── Init ───────────────────────────────────────────────
+
+  renderMapGrid();
+  renderStatsTable();
+</script>
+</body>
+</html>
